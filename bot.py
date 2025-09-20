@@ -26,7 +26,7 @@ def start_command(message):
 Если у вас уже есть аккаунт, то войдите в него используя '/login <Ваш ID>'.
 Чтобы выйти из аккаунта используйте '/logout'.
 
-⚠️ Чтобы удалить ваш аккаунт используйте команду '/delete'
+⚠️ Чтобы удалить ваш аккаунт используйте команду '/delete_account'
                      
 🛫 Регистрация на рейс:
 
@@ -54,7 +54,7 @@ def start_command(message):
 /create_account - Создание нового аккаунт.
 /login - Вход в ваш аккаунт.
 /logout - Выход из вашего аккаунта.
-/delete - Удаление вашего аккаунта по ИД.
+/delete_account - Удаление вашего аккаунта по ИД.
 /Flights - выводит список всех доступных рейсов.
 /My_Flights <номер рейса> - выбрать рейс по его номеру.
 /Seats - показать список доступных мест на выбранном рейсе.
@@ -73,7 +73,7 @@ def help_command(message):
 /create_account - Создание нового аккаунт.
 /login - Вход в ваш аккаунт.
 /logout - Выход из вашего аккаунта.
-/delete - Удаление вашего аккаунта по ИД.
+/delete_account - Удаление вашего аккаунта по ИД.
 /Flights - выводит список всех доступных рейсов.
 /My_Flights <номер рейса> - выбрать рейс по его номеру.
 /Seats - показать список доступных мест на выбранном рейсе.
@@ -148,8 +148,8 @@ def logout(message):
     bot.send_message(message.chat.id, "✅ Вы вышли из аккаунта.")
 
 
-# Команда delete
-@bot.message_handler(commands=['delete'])
+# Команда delete_account
+@bot.message_handler(commands=['delete_account'])
 def delete(message):
     telegram_id = message.from_user.id
     cur.execute("SELECT user_id FROM Users WHERE telegram_id = ?", (telegram_id,))
@@ -192,7 +192,6 @@ def show_flights(message):
     if not result:
         bot.send_message(message.chat.id, "⚠️ Вы не вошли в аккаунт.")
         return
-    
     cur.execute("SELECT flight_number, departure_city, arrival_city, departure_time, arrival_time FROM Flights")
     flights = cur.fetchall()
     text = "🛫 Доступные рейсы:\n\n"
@@ -232,7 +231,6 @@ def choose_flight(message):
         bot.send_message(message.chat.id, f"⚠️ Вы уже выбрали рейс {flight_number}. Выберите другой!")
         return
 
-
     # Проверка, есть ли уже билет у пользователя
     cur.execute("SELECT flight_number, seat_place FROM Tickets WHERE user_id = ?", (user_id,))
     ticket = cur.fetchone()
@@ -255,7 +253,6 @@ def choose_flight(message):
     conn.commit()
 
     bot.send_message(message.chat.id, f"✅ Вы выбрали рейс {flight_number}. Теперь выберите место через /Seats")
-
 
 
 @bot.message_handler(commands=['Seats'])
